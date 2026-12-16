@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeIQ | AI Resume Screening & Candidate Evaluation on AWS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.14), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 0.95rem;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a5b4fc 0%, #38bdf8 60%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 580px;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-item strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-item span {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Preview Card */
+    .preview-card {
+      background: linear-gradient(180deg, rgba(22, 32, 54, 0.92), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .score-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+
+    .sns-toast {
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: #a5f3fc;
+    }
+
+    /* Sections */
+    section {
+      padding: 64px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 44px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      color: var(--muted);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .aws-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 48px;
+      }
+      .grid-3, .grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <span class="brand-badge">RQ</span>
+        <span>ResumeIQ <span style="color: #818cf8; font-weight: 600; font-size: 0.85rem;">AWS</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#aws-stack">AWS Architecture</a>
+        <a href="#workflow">How It Works</a>
+      </nav>
+      <div class="nav-actions" id="navActions">
+        <a href="/login" class="btn btn-ghost">Sign In</a>
+        <a href="/register" class="btn btn-primary">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          Cloud-Native AI Resume Screening on AWS
+        </div>
+        <h1>Screen Thousands of Resumes in <span class="gradient-text">Seconds, Not Weeks.</span></h1>
+        <p>
+          ResumeIQ automates candidate evaluation on AWS. Securely authenticate recruiters with JWT &amp; bcrypt,
+          parse PDF/DOCX resumes in real time, store structured candidate history in Amazon DynamoDB, trigger
+          instant Amazon SNS shortlist alerts, and query applicants through an interactive AI chatbot.
+        </p>
+        <div class="hero-cta" id="heroCta">
+          <a href="/register" class="btn btn-primary">Launch Recruiter Workspace</a>
+          <a href="/login" class="btn btn-ghost">Sign In to Dashboard</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <strong>JWT + bcrypt</strong>
+            <span>Zero-Trust Auth</span>
+          </div>
+          <div class="stat-item">
+            <strong>4 Tables</strong>
+            <span>DynamoDB Persistence</span>
+          </div>
+          <div class="stat-item">
+            <strong>Real-Time SNS</strong>
+            <span>Automated Alerts</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-top">
+          <div>
+            <div style="font-weight: 700; font-size: 1.05rem;">Aarav Sharma</div>
+            <div style="color: var(--muted); font-size: 0.84rem;">Target Role: Cloud / AWS Engineer</div>
+          </div>
+          <span class="score-badge">91.5% Shortlisted</span>
+        </div>
+        <div style="font-size: 0.86rem; color: var(--muted);">Extracted &amp; Matched Technical Skills</div>
+        <div class="skill-tags">
+          <span class="tag">AWS</span>
+          <span class="tag">Amazon DynamoDB</span>
+          <span class="tag">Amazon EC2</span>
+          <span class="tag">Amazon SNS</span>
+          <span class="tag">AWS IAM</span>
+          <span class="tag">Python</span>
+          <span class="tag">Flask</span>
+          <span class="tag">Docker</span>
+        </div>
+        <div style="font-size: 0.86rem; color: #cbd5e1; margin-bottom: 16px;">
+          <strong>AI Evaluation:</strong> Strong core coverage (7/7 required skills), 4.5 yrs cloud experience,
+          and AWS Certified Solutions Architect credential verified.
+        </div>
+        <div class="sns-toast">
+          <strong>Amazon SNS Notification Dispatched:</strong> Shortlist email sent to hiring team automatically
+          when match score exceeded 75%.
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-head">
+        <h2>Everything Recruiters Need in One Cloud Platform</h2>
+        <p>Built for speed, accuracy, and enterprise security using Python Flask and AWS managed services.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">01</div>
+          <h3>Multi-Format Resume Parser</h3>
+          <p>Upload PDF, DOCX, or TXT files—or paste raw text—to extract contact details, experience years, education, and 60+ normalized skills.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">02</div>
+          <h3>Role &amp; Custom JD Scoring</h3>
+          <p>Benchmark applicants against preset engineering roles or paste any custom job description for weighted 0–100% compatibility scoring.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">03</div>
+          <h3>JWT &amp; bcrypt Security</h3>
+          <p>Passwords are salted and hashed with bcrypt; every dashboard API call is protected by signed HS256 JSON Web Tokens.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">04</div>
+          <h3>Centralized Upload History</h3>
+          <p>Every resume upload, parsing latency, score, and notification state is audited in Amazon DynamoDB for instant recruiter traceability.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">05</div>
+          <h3>Instant Amazon SNS Alerts</h3>
+          <p>Automatically notify hiring managers via email whenever a high-scoring candidate crosses your shortlist threshold.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">06</div>
+          <h3>Intelligent Recruiter Chatbot</h3>
+          <p>Ask natural-language questions like "Compare my top 2 candidates" or "Who knows AWS and Python?" backed by live DynamoDB data.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="aws-stack">
+      <div class="section-head">
+        <h2>AWS Cloud Architecture</h2>
+        <p>Production-ready integration using Boto3 across four foundational AWS services.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <span class="aws-badge">Compute</span>
+          <h3>Amazon EC2</h3>
+          <p>Hosts the Python Flask &amp; Gunicorn web application with a dedicated <code>/health</code> check endpoint and Nginx reverse proxy support.</p>
+        </div>
+        <div class="card">
+          <span class="aws-badge">Database</span>
+          <h3>Amazon DynamoDB</h3>
+          <p>Four purpose-built tables store users, candidate evaluations, upload audit logs, and chatbot history with single-digit ms latency.</p>
+        </div>
+        <div class="card">
+          <span class="aws-badge">Messaging</span>
+          <h3>Amazon SNS</h3>
+          <p>Publishes real-time shortlist alerts and manual candidate review notifications to subscribed recruiters and hiring leads.</p>
+        </div>
+        <div class="card">
+          <span class="aws-badge">Security</span>
+          <h3>AWS IAM</h3>
+          <p>Enforces least-privilege access via EC2 IAM Instance Profiles or scoped IAM policies—no hardcoded secrets in source code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="section-head">
+        <h2>From Upload to Hire in Four Steps</h2>
+        <p>A streamlined, beginner-friendly workflow engineered for modern talent teams.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card">
+          <h3>1. Authenticate</h3>
+          <p>Create a recruiter account or sign in securely using bcrypt-verified credentials and JWT sessions.</p>
+        </div>
+        <div class="card">
+          <h3>2. Upload Resume</h3>
+          <p>Select a target job role or paste a custom JD, then drop a PDF, DOCX, or TXT resume into the analyzer.</p>
+        </div>
+        <div class="card">
+          <h3>3. Review Insights</h3>
+          <p>Inspect skill match percentages, missing competencies, strengths, and automatic DynamoDB persistence.</p>
+        </div>
+        <div class="card">
+          <h3>4. Chat &amp; Notify</h3>
+          <p>Use the AI chatbot to rank/compare applicants and dispatch Amazon SNS shortlist alerts in one click.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      ResumeIQ &bull; AI-Driven Resume Screening Platform powered by Python Flask, Boto3, Amazon DynamoDB, Amazon SNS, AWS IAM &amp; Amazon EC2.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const token = localStorage.getItem("resumeiq_token");
+      if (token) {
+        document.getElementById("navActions").innerHTML =
+          '<a href="/dashboard" class="btn btn-primary">Open Dashboard</a>';
+        document.getElementById("heroCta").innerHTML =
+          '<a href="/dashboard" class="btn btn-primary">Go to Recruiter Dashboard</a>' +
+          '<a href="#aws-stack" class="btn btn-ghost">View AWS Architecture</a>';
+      }
+    })();
+  </script>
+</body>
+</html>
